@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#244b42">
+<title>Father's Daily Care</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--green:#244b42;--green2:#e7f0ec;--ink:#172522;--muted:#64736e;--line:#dce5e1;--paper:#f5f8f6;--white:#fff;--amber:#fff2d8;--red:#fff0ed}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:20px max(18px,calc((100% - 980px)/2));}
+header h1{font-size:1.55rem;margin:0}header p{margin:4px 0 0;color:#e0ece7}
+main{max-width:980px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0 14px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--green);border-radius:999px;padding:11px 15px;font-weight:700}
+nav button.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 8px #18392b0a}
+h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:12px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{background:var(--green2);border-radius:13px;padding:14px}.stat strong{display:block;font-size:1.55rem}
+.muted{color:var(--muted);font-size:.9rem}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}.item .grow{flex:1;min-width:0}.item strong{display:block}
+input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #bdcbc5;border-radius:10px;background:white;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}label{display:block;font-weight:650;margin:10px 0 5px}
+button.primary,.smallbtn{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font:700 1rem system-ui;cursor:pointer}
+button.secondary{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:white;color:var(--green);font:700 .95rem system-ui;cursor:pointer}
+button.danger{background:#9b3428}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.check{width:25px;height:25px;accent-color:var(--green);flex:none}
+.pill{display:inline-block;background:var(--green2);color:var(--green);border-radius:999px;padding:3px 9px;font-size:.8rem;font-weight:700}
+.notice{padding:12px;border-radius:12px;background:var(--amber);font-size:.92rem}
+.dangerbox{padding:12px;border-radius:12px;background:var(--red);font-size:.92rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:20px}
+@media(max-width:520px){body{font-size:16px}main{padding:12px}.row{grid-template-columns:1fr}header{padding:18px}}
+</style>
+</head>
+<body>
+<header><h1>Father's Daily Care</h1><p>Meals • Medications • Ankle recovery • Daily notes</p></header>
+<main>
+<div class="card">
+  <div class="row">
+    <div><label for="careDate">Care date</label><input id="careDate" type="date"></div>
+    <div><label for="caregiver">Caregiver initials</label><input id="caregiver" placeholder="Initials"></div>
+  </div>
+  <p class="muted">This first version saves information on this device/browser. It does not send data to a doctor or another caregiver.</p>
+</div>
+<nav aria-label="Care sections">
+<button class="active" data-tab="today">Today</button><button data-tab="meds">Medications</button><button data-tab="meals">Meals</button><button data-tab="recovery">Ankle & Safety</button><button data-tab="notes">Daily Notes</button><button data-tab="settings">Setup & Backup</button>
+</nav>
+
+<section id="today" class="panel active">
+ <div class="grid">
+  <div class="stat"><span class="muted">Medication doses logged</span><strong id="medStat">0 / 0</strong></div>
+  <div class="stat"><span class="muted">Meals recorded</span><strong id="mealStat">0 / 3</strong></div>
+  <div class="stat"><span class="muted">Recovery checks</span><strong id="recoveryStat">0 / 3</strong></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Today's checklist</h2><div id="todayList"></div></div>
+ <div class="card"><h2>Care reminders</h2>
+  <div class="notice">Follow the discharge paperwork and clinician's instructions for weight-bearing, walking aids, exercises, wound care, bathing, and ankle elevation.</div>
+  <p class="muted">This app is a tracking aid, not a medical instruction or medication-dosing system.</p>
+ </div>
+</section>
+
+<section id="meds" class="panel">
+ <div class="card"><h2>Medication schedule</h2><p class="muted">Add medications exactly as written on the current discharge medication list.</p>
+ <div id="medList"></div></div>
+ <div class="card"><h2>Add a medication</h2>
+ <form id="medForm">
+  <label>Medication name</label><input id="medName" required placeholder="Name from prescription label">
+  <div class="row"><div><label>Strength / dose</label><input id="medDose" placeholder="As written"></div><div><label>Scheduled time</label><input id="medTime" type="time" required></div></div>
+  <label>Instructions / notes</label><input id="medInstructions" placeholder="With food, as needed, etc.">
+  <button class="primary" type="submit">Add medication</button>
+ </form></div>
+</section>
+
+<section id="meals" class="panel">
+ <div class="card"><h2>Meals & snacks</h2><p class="muted">Record what he ate and approximately how much.</p>
+ <div id="mealList"></div></div>
+ <div class="card"><h2>Record food or fluids</h2>
+ <form id="mealForm">
+  <label>Meal / snack</label><select id="mealType"><option>Breakfast</option><option>Morning snack</option><option>Lunch</option><option>Afternoon snack</option><option>Dinner</option><option>Evening snack</option><option>Fluids</option></select>
+  <label>Food / drink</label><input id="mealFood" placeholder="What was served?">
+  <label>Amount eaten / consumed</label><select id="mealAmount"><option>All</option><option>Most</option><option>Half</option><option>A little</option><option>None</option><option>Not applicable</option></select>
+  <button class="primary" type="submit">Save meal record</button>
+ </form></div>
+ <div class="notice">Use food textures and fluid guidance from his care team, including any swallowing or diet instructions.</div>
+</section>
+
+<section id="recovery" class="panel">
+ <div class="card"><h2>Ankle & recovery checks</h2>
+ <p class="muted">Record observations; do not change activity or weight-bearing limits based on this app.</p>
+ <form id="recoveryForm">
+  <div class="row"><div><label>Pain (0–10)</label><select id="pain"><option value="">Choose</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+  <div><label>Swelling</label><select id="swelling"><option value="">Choose</option><option>None</option><option>Mild</option><option>Moderate</option><option>Severe / increased</option></select></div></div>
+  <label>Skin / foot appearance</label><select id="skin"><option value="">Choose</option><option>No new concern</option><option>Redness / warmth</option><option>Color change</option><option>New blister / sore</option><option>Other concern</option></select>
+  <label>Mobility / weight-bearing notes</label><input id="mobility" placeholder="Use only the prescribed restrictions">
+  <label>Elevation / prescribed activity notes</label><input id="ankleNotes" placeholder="What was done, if instructed">
+  <button class="primary" type="submit">Save recovery check</button>
+ </form><div id="recoveryList"></div></div>
+ <div class="dangerbox"><strong>Get urgent help when needed.</strong> Call emergency services for chest pain, trouble breathing, fainting, or sudden severe symptoms. New calf pain/swelling, fever, worsening redness/warmth, new numbness, or a cold/blue foot needs prompt medical advice. Follow the discharge team's specific warning signs.</div>
+ <div class="card"><h2>Home safety checklist</h2><div id="safetyList"></div></div>
+</section>
+
+<section id="notes" class="panel">
+ <div class="card"><h2>Daily caregiver notes</h2>
+ <form id="notesForm">
+  <label>Mood / memory / behavior</label><textarea id="mood" placeholder="Changes, confusion, restlessness, or good moments"></textarea>
+  <label>Appetite / fluids</label><textarea id="appetite" placeholder="Eating and drinking observations"></textarea>
+  <label>Bathroom / bowel notes</label><textarea id="bathroom" placeholder="Anything to track"></textarea>
+  <label>Other concerns / questions for doctor</label><textarea id="other" placeholder="Write down questions for the next appointment"></textarea>
+  <button class="primary" type="submit">Save daily notes</button>
+ </form></div>
+</section>
+
+<section id="settings" class="panel">
+ <div class="card"><h2>Care instructions</h2>
+  <label>Weight-bearing instruction</label><select id="weightBearing"><option value="">Not entered</option><option>Non-weight-bearing</option><option>Toe-touch / touch-down only</option><option>Partial weight-bearing</option><option>Weight-bearing as tolerated</option><option>Full weight-bearing</option><option>Other / confirm with care team</option></select>
+  <label>Mobility aid</label><input id="mobilityAid" placeholder="Walker, wheelchair, crutches, etc.">
+  <label>Orthopedic / primary care contact</label><input id="doctor" placeholder="Name and phone number">
+  <label>Emergency contact</label><input id="emergency" placeholder="Name and phone number">
+  <button class="primary" id="saveSettings">Save care instructions</button>
+ </div>
+ <div class="card"><h2>Backup & restore</h2><p class="muted">Export a backup regularly, especially before changing phones or clearing browser data.</p>
+  <div class="actions"><button class="primary" id="exportBtn">Export backup</button><label class="secondary" style="margin:0;cursor:pointer">Import backup<input id="importFile" type="file" accept="application/json" style="display:none"></label><button class="secondary" id="printBtn">Print daily record</button></div>
+  <p class="muted">Keep exported backups private. They may contain sensitive health information.</p>
+ </div>
+ <div class="card"><h2>Reset this device</h2><button class="primary danger" id="resetBtn">Delete all app data</button></div>
+</section>
+<footer>Father's Daily Care • Private device-based tracker • Not a substitute for medical advice</footer>
+</main>
+<script>
+const KEY='fathersDailyCare.v1';
+const defaults={meds:[],medLogs:[],meals:[],recovery:[],notes:{},safety:{'Clear walkways':false,'Walker / mobility aid within reach':false,'Good lighting available':false,'Phone and emergency contacts accessible':false,'Footwear and transfer area safe':false},settings:{weightBearing:'',mobilityAid:'',doctor:'',emergency:''},caregiver:''};
+let data=load();
+function load(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function today(){return document.getElementById('careDate').value||new Date().toISOString().slice(0,10)}
+function dayItems(arr){return arr.filter(x=>x.date===today())}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('careDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('careDate').addEventListener('change',render);
+document.getElementById('caregiver').value=data.caregiver||'';
+document.getElementById('caregiver').addEventListener('change',e=>{data.caregiver=e.target.value;save()});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab))}));
+document.getElementById('medForm').addEventListener('submit',e=>{e.preventDefault();data.meds.push({id:crypto.randomUUID(),name:medName.value,dose:medDose.value,time:medTime.value,instructions:medInstructions.value});e.target.reset();save()});
+document.getElementById('mealForm').addEventListener('submit',e=>{e.preventDefault();data.meals.push({id:crypto.randomUUID(),date:today(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),type:mealType.value,food:mealFood.value,amount:mealAmount.value});e.target.reset();save()});
+document.getElementById('recoveryForm').addEventListener('submit',e=>{e.preventDefault();data.recovery.push({id:crypto.randomUUID(),date:today(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),pain:pain.value,swelling:swelling.value,skin:skin.value,mobility:mobility.value,notes:ankleNotes.value});e.target.reset();save()});
+document.getElementById('notesForm').addEventListener('submit',e=>{e.preventDefault();data.notes[today()]={mood:mood.value,appetite:appetite.value,bathroom:bathroom.value,other:other.value};save();alert('Daily notes saved.')});
+document.getElementById('saveSettings').addEventListener('click',()=>{data.settings={weightBearing:weightBearing.value,mobilityAid:mobilityAid.value,doctor:doctor.value,emergency:emergency.value};save();alert('Care instructions saved.')});
+function remove(arr,id){if(confirm('Remove this entry?')){data[arr]=data[arr].filter(x=>x.id!==id);save()}}
+function medGiven(medId){return data.medLogs.some(x=>x.date===today()&&x.medId===medId)}
+function markMed(medId){
+ const existing=data.medLogs.find(x=>x.date===today()&&x.medId===medId);
+ if(existing){if(confirm('This dose is already marked given. Undo that record?'))data.medLogs=data.medLogs.filter(x=>x!==existing)}
+ else data.medLogs.push({id:crypto.randomUUID(),date:today(),medId,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),caregiver:data.caregiver||''});
+ save();
+}
+function render(){
+ const meds=data.meds.map(m=>`<div class="item"><div class="grow"><strong>${esc(m.time)} · ${esc(m.name)}</strong><span class="muted">${esc(m.dose)} ${esc(m.instructions)}</span><div style="margin-top:7px"><span class="pill">${medGiven(m.id)?'Given today':'Not yet marked given'}</span></div></div><button class="secondary" onclick="markMed('${m.id}')">${medGiven(m.id)?'Undo':'Mark given'}</button><button class="secondary" onclick="remove('meds','${m.id}')">Remove</button></div>`).join('')||'<p class="muted">No medications entered yet.</p>';
+ medList.innerHTML=meds;
+ const mealRows=dayItems(data.meals).map(m=>`<div class="item"><div class="grow"><strong>${esc(m.type)} · ${esc(m.food)}</strong><span class="muted">${esc(m.time)} · Amount: ${esc(m.amount)}</span></div><button class="secondary" onclick="remove('meals','${m.id}')">Remove</button></div>`).join('')||'<p class="muted">No meals recorded for this date.</p>';
+ mealList.innerHTML=mealRows;
+ recoveryList.innerHTML=dayItems(data.recovery).map(r=>`<div class="item"><div class="grow"><strong>${esc(r.time)} · Pain ${esc(r.pain||'—')}/10</strong><span class="muted">Swelling: ${esc(r.swelling)} · Skin: ${esc(r.skin)}<br>${esc(r.mobility)} ${esc(r.notes)}</span></div><button class="secondary" onclick="remove('recovery','${r.id}')">Remove</button></div>`).join('');
+ const medDone=data.meds.filter(m=>medGiven(m.id)).length, meals=dayItems(data.meals), rec=dayItems(data.recovery);
+ medStat.textContent=`${medDone} / ${data.meds.length}`;
+ mealStat.textContent=`${new Set(meals.map(x=>x.type)).size} / 3`;
+ recoveryStat.textContent=`${Math.min(rec.length,3)} / 3`;
+ todayList.innerHTML=[...data.meds.map(m=>`<div class="item"><div class="grow"><strong>${esc(m.time)} · ${esc(m.name)}</strong><span class="muted">${medGiven(m.id)?'Marked given':'Check prescription label and record when given'}</span></div><button class="secondary" onclick="markMed('${m.id}')">${medGiven(m.id)?'Undo':'Mark given'}</button></div>`),...['Breakfast','Lunch','Dinner'].map(t=>`<div class="item"><div class="grow"><strong>${t}</strong><span class="muted">Record food and amount eaten in Meals</span></div><span class="pill">${meals.some(x=>x.type===t)?'Recorded':'To do'}</span></div>`),...['Morning','Afternoon','Evening'].map((t,i)=>`<div class="item"><div class="grow"><strong>${t} recovery check</strong><span class="muted">Pain, swelling, skin, comfort</span></div><span class="pill">${rec[i]?'Recorded':'To do'}</span></div>`)].join('');
+ safetyList.innerHTML=Object.entries(data.safety).map(([k,v])=>`<label class="item" style="font-weight:500"><input class="check" type="checkbox" ${v?'checked':''} onchange="data.safety['${k}']=this.checked;save()"><span>${k}</span></label>`).join('');
+ const n=data.notes[today()]||{};['mood','appetite','bathroom','other'].forEach(k=>document.getElementById(k).value=n[k]||'');
+ ['weightBearing','mobilityAid','doctor','emergency'].forEach(k=>document.getElementById(k).value=data.settings[k]||'');
+}
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fathers-care-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.meds)||!Array.isArray(d.meals))throw Error();if(confirm('Replace the current app data with this backup?')){data={...structuredClone(defaults),...d};save();alert('Backup restored.')}}catch(err){alert('That backup file could not be read.')}e.target.value=''};
+document.getElementById('printBtn').onclick=()=>window.print();
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Permanently delete all care records saved in this browser? Export a backup first if needed.')){localStorage.removeItem(KEY);data=structuredClone(defaults);save()}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>

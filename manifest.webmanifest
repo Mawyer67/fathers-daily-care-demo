@@ -1,0 +1,17 @@
+{
+  "name": "Father's Daily Care",
+  "short_name": "Father Care",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f8f6",
+  "theme_color": "#244b42",
+  "description": "Caregiver planner for meals, medications, ankle recovery and daily notes.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
